@@ -1,0 +1,13 @@
+# KiCad local settings and temporary files
+*.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-backups/
+*.lck
+~*.lck
+_autosave-*
+fp-info-cache
+desktop.ini
+Thumbs.db
+.DS_Store
+.history/
