@@ -1,135 +1,223 @@
 # LoRa Smart EPS — Electrical Power Distribution and Monitoring PCB
 
-**Rev A | 4-layer PCB | KiCad 10 | CAD-verified educational prototype**
+**Rev A | 4-Layer PCB | KiCad 10 | ESP32 | LoRa**
 
-Portfolio project by **Vara Naga Raviteja**, B.Tech Electrical \& Electronics Engineering. The original CAD design was created with AI assistance; Ravi Teja opened and inspected the project in KiCad, verified the manufacturing files, and captured the included workflow screenshots.
+![LoRa Smart EPS 3D View](Preview/Smart_EPS_3D_Front.png)
 
-> \\\*\\\*Status:\\\*\\\* Editable schematic and routed PCB checked with KiCad ERC and DRC. Physical prototype, firmware execution, RF impedance, thermal performance and operating limits have not been validated. Not approved for fabrication or installation.
+*Illustrative KiCad 3D render with simplified local component models. This is not a photograph of manufactured hardware.*
 
-!\[Smart EPS illustrative populated 3D view](Preview/Smart\_EPS\_3D\_Front.png)
+## Project Overview
 
-*Illustrative KiCad 3D render with simplified local component models. It is not a photograph of manufactured hardware.*
+LoRa Smart EPS is a low-voltage electrical power distribution and monitoring PCB designed to provide three nominal DC output rails with hardware protection, voltage and current sensing, and ESP32-based LoRa telemetry.
 
-## Project objective
+This educational portfolio project combines PCB design, power electronics, embedded systems, and wireless communication.
 
-Design a low-voltage DC power distribution board that provides three nominal output rails with hardware protection, monitors voltage and current per rail, and makes the measurements available to an ESP32 for planned LoRa telemetry.
+**Portfolio project by Vara Naga Raviteja**, B.Tech Electrical and Electronics Engineering.
 
-## Architecture
+The original CAD design was created with AI assistance. Ravi Teja inspected the project in KiCad, verified the manufacturing files, compiled the firmware, and documented the development workflow.
 
-```text
-Regulated isolated 12 V DC input
-        |
-  Fuse / reverse-polarity protection
-        |
-        +-- Protected pass-through --> eFuse + INA226 --> nominal 12 V
-        +-- 5 V buck converter -----> eFuse + INA226 --> nominal 5 V
-        +-- 3.3 V buck converter ---> eFuse + INA226 --> nominal 3.3 V
-        |
-        +-- Always-on 3.3 V --> ESP32 + RFM95W LoRa
-                                  |
-                         I2C monitors, NTC, UART, OLED header
-```
+## Project Status
 
-## Design targets (not measured ratings)
+| Development Stage | Status |
+|---|---|
+| Schematic Design | Completed |
+| Footprint Assignment | Completed |
+| Four-Layer PCB Layout | Completed |
+| Archived Rev A ERC Verification | Passed |
+| Archived Rev A DRC Verification | Passed |
+| 3D Visualization | Completed |
+| Gerber and Drill Generation | Completed |
+| Firmware Compilation | Passed |
+| Physical PCB Fabrication | Pending |
+| Hardware Testing | Pending |
+| LoRa Wireless Testing | Pending |
 
-|Item|Description|
-|-|-|
-|J1 input|Regulated isolated 12 V DC, 3 A supply rating|
-|J2 output|Nominal 12 V, 1 A target|
-|J3 output|Nominal 5 V, 1.5 A target|
-|J4 output|Nominal 3.3 V, 0.8 A target|
-|Microcontroller|ESP32-WROOM-32E|
-|Radio|RFM95W-868S2, SPI interface and U.FL connector|
-|Protection|3 × TPS259620 eFuses; main fuse and reverse-polarity diode|
-|Monitoring|3 × INA226; board temperature via NTC|
-|Interfaces|UART programming, I2C OLED header|
-|PCB|4 copper layers; approx. 131 × 97 mm bounding rectangle|
-|Assembly|70 electrical components, four mounting holes|
+## Project Objectives
 
-The 12 V channel is a pass-through with voltage drop, not a regulated 12 V output. The other two output rails also have protection and shunt voltage drops. Loads share a common ground. See [Design notes and safety/validation checklist](Documentation/Design_Notes.md) for the detailed architecture, connector pinouts, limits, datasheets and design assumptions.
+- Distribute power across three nominal DC output rails.
+- Provide electronic fuse protection for each output.
+- Monitor voltage, current, and calculated power.
+- Monitor PCB temperature using an NTC thermistor.
+- Collect electrical measurements using an ESP32.
+- Support planned remote monitoring through LoRa communication.
+- Develop a four-layer PCB as an educational engineering prototype.
 
-## PCB verification
-
-Re-checked the uploaded editable archive with KiCad 10.0.8:
-
-|Test|Result|
-|-|-:|
-|ERC errors / warnings|0 / 0|
-|DRC violations|0|
-|Missing connections, zones refilled|0|
-|Schematic-to-PCB parity issues|0|
-
-* [ERC report](Documentation/ERC_Report.txt)
-* [DRC report](Documentation/DRC_Report.txt)
-* [Schematic PDF](Documentation/Schematic.pdf)
-* [Copper layer PDF](Documentation/PCB_Layers.pdf)
-* [Bill of Materials](Documentation/BOM.csv)
-
-These design-rule checks are not functional safety or hardware validation. Standard ignored checks appear in the reports; no custom suppression was added during organization.
-
-## Screenshots
-
-!\[Schematic editor screenshot](Screenshots/01\_Schematic.png)
-
-!\[PCB layout screenshot](Screenshots/02\_PCB\_Layout\_Filled\_Zones.png)
-
-!\[Front 3D view on laptop](Screenshots/04\_3D\_Front.png)
-
-!\[Back 3D view on laptop](Screenshots/05\_3D\_Back.png)
-
-[All original user screenshots and capture notes](Screenshots/README.md) (eight images, renamed by content). Screenshots come from a local working session and do not necessarily represent the exact archived source revision. For the supplied CAD source, see the editable PCB and the Preview folder.
-
-## Repository structure
+## System Architecture
 
 ```text
-06\\\_LoRa\\\_Smart\\\_EPS/
-├── 06\\\_LoRa\\\_Smart\\\_EPS.kicad\\\_pro
-├── 06\\\_LoRa\\\_Smart\\\_EPS.kicad\\\_sch
-├── 06\\\_LoRa\\\_Smart\\\_EPS.kicad\\\_pcb
-├── SmartEPS.kicad\\\_sym
-├── SmartEPS.pretty/
-├── sym-lib-table
-├── fp-lib-table
-├── Documentation/   # PDF, BOM, netlist, design notes, verification
-├── Fabrication/     # Gerber layers, job file, PTH/NPTH drill files
-├── Firmware/        # Untested Arduino transmitter/receiver starters
-├── Preview/         # Render images, optional preview PCB and models
-├── Screenshots/     # User-captured workflow screenshots
-├── .gitignore
-└── README.md
+Regulated Isolated 12 V DC Input
+              |
+    Fuse / Reverse-Polarity Protection
+              |
+              +-- Protected Pass-Through
+              |       +-- eFuse + INA226 --> Nominal 12 V
+              |
+              +-- 5 V Buck Converter
+              |       +-- eFuse + INA226 --> Nominal 5 V
+              |
+              +-- 3.3 V Buck Converter
+              |       +-- eFuse + INA226 --> Nominal 3.3 V
+              |
+              +-- Always-On 3.3 V Supply
+                      |
+                    ESP32
+                      |
+             +--------+--------+
+             |        |        |
+           INA226    NTC      LoRa
+           Sensors   Sensor   Module
+                                |
+                        Remote Receiver
 ```
 
-## Open the project
+## Technical Specifications
 
-1. Extract the entire project folder without renaming or separating its main KiCad files.
-2. Open `06\\\_LoRa\\\_Smart\\\_EPS.kicad\\\_pro` in KiCad 10.
-3. Open the schematic, then run ERC. Open the PCB, press B to refill zones, and run DRC with schematic parity enabled.
-4. Press Alt+3 to see the 3D view. If the installed standard KiCad 3D models are missing, the separate Preview board provides simplified local models. Do not edit or fabricate from that preview copy.
-5. The [Fabrication](Fabrication/) folder contains one original Gerber file per layer, separate drill files and job/report metadata. Re-export from your final saved board if you make any changes.
+The following values are design targets and have not been experimentally validated.
 
-## Revision and hardware limitations
+| Parameter | Specification |
+|---|---|
+| J1 Input | Regulated isolated 12 V DC, 3 A supply rating |
+| J2 Output | Nominal 12 V, 1 A target |
+| J3 Output | Nominal 5 V, 1.5 A target |
+| J4 Output | Nominal 3.3 V, 0.8 A target |
+| Microcontroller | ESP32-WROOM-32E |
+| LoRa Module | RFM95W-868S2 |
+| Current and Voltage Monitoring | 3 × INA226 |
+| Electronic Fuse Protection | 3 × TPS259620 |
+| Temperature Monitoring | NTC Thermistor |
+| Communication Interfaces | SPI, I2C, UART |
+| Antenna Interface | U.FL |
+| PCB Layers | 4 Copper Layers |
+| PCB Dimensions | Approximately 131 × 97 mm bounding rectangle |
+| Electrical Components | 70 |
+| Mounting Holes | 4 |
+| Design Software | KiCad 10 |
 
-* The supplied project archive contains the original Rev A design, including its original rear silkscreen text. Later local lettering changes visible in supplied screenshots are not present in the archive. Keep your latest local source backed up; do not overwrite it with this archived copy.
-* Physical test results, measured output ratings and RF range are not available. Verify actual stackup, trace currents, thermal performance, footprints and RF impedance before ordering.
-* The starter firmware is Both transmitter and receiver firmware sketches have been successfully compiled. Physical hardware testing and LoRa communication verification are pending. and untested; RF is disabled by default. A separate ESP32 receiver plus LoRa module is required. Remote output switching, authentication and a dedicated receiver PCB are not implemented.
-* Use regulated isolated low-voltage DC only, not mains or distribution lines. Review and test with a current-limited supply before connecting loads.
-* No hardware fabrication, certification, or experimental performance is claimed.
+**Note:** The nominal 12 V channel is a protected pass-through and not a regulated 12 V output. Voltage drops occur across the protection and sensing components. All output rails share a common ground.
 
-For a technical discussion, read [the detailed design notes](Documentation/Design_Notes.md) and [firmware instructions](Firmware/README.md).
+See [Detailed Design Notes](Documentation/Design_Notes.md) for connector pinouts, design assumptions, safety limitations, and reference datasheets.
 
+## PCB Layer Configuration
 
+| Layer | Function |
+|---|---|
+| F.Cu | Front copper routing and power distribution |
+| In1.Cu | Ground reference plane |
+| In2.Cu | Additional internal routing |
+| B.Cu | Bottom copper routing and ground |
+
+## Schematic Design
+
+![Schematic Design](Screenshots/01_Schematic.png)
+
+## PCB Layout
+
+![PCB Layout](Screenshots/02_PCB_Layout_Filled_Zones.png)
+
+## Ground Plane Inspection
+
+![Ground Plane Inspection](Screenshots/03_Ground_Zone_Inspection.png)
+
+## 3D Visualization
+
+### Front View
+
+![PCB Front View](Screenshots/04_3D_Front.png)
+
+### Back View
+
+![PCB Back View](Screenshots/05_3D_Back.png)
+
+### Angled View
+
+![PCB Angled View](Screenshots/06_3D_Angled.png)
+
+## Electrical and Design Rule Verification
+
+The archived Rev A design was checked using KiCad 10.0.8.
+
+| Verification Test | Result |
+|---|---:|
+| ERC Errors | 0 |
+| ERC Warnings | 0 |
+| DRC Violations | 0 |
+| Unconnected Items After Zone Refill | 0 |
+| Schematic-to-PCB Parity Issues | 0 |
+
+These automated checks verify compliance with the configured design rules. They do not establish functional performance, electrical safety, RF performance, or manufacturing qualification.
+
+Standard ignored checks are documented in the verification reports.
+
+### Verification Reports and Documentation
+
+- [Electrical Rules Check Report](Documentation/ERC_Report.txt)
+- [Design Rules Check Report](Documentation/DRC_Report.txt)
+- [Schematic PDF](Documentation/Schematic.pdf)
+- [PCB Layers PDF](Documentation/PCB_Layers.pdf)
+- [Bill of Materials](Documentation/BOM.csv)
+- [Schematic Netlist](Documentation/Schematic.net)
+- [Detailed Design Notes](Documentation/Design_Notes.md)
+
+## Fabrication Files
+
+The Fabrication folder includes:
+
+- Front and bottom copper Gerber files
+- Two internal copper layer Gerber files
+- Front and back solder mask files
+- Front and back silkscreen files
+- Front and back solder paste files
+- PCB outline file
+- Plated through-hole drill file
+- Non-plated through-hole drill file
+- Gerber job file
+- Drill report
+
+[View Fabrication Files](Fabrication/)
+
+![Gerber Viewer Inspection](Screenshots/07_Gerber_Viewer.png)
+
+The screenshot records an earlier inspection session. Fabrication outputs must be regenerated and verified whenever the editable PCB is modified.
+
+## Firmware
+
+The firmware folder contains separate transmitter and receiver sketches.
+
+### Transmitter
+
+The transmitter sketch supports collection and reporting of:
+
+- Output rail voltage
+- Output rail current
+- Calculated electrical power
+- Board temperature
+- Electronic fuse fault status
+
+The telemetry is available through the serial interface. LoRa transmission is disabled by default until appropriate RF settings and hardware have been verified.
+
+[View Transmitter Firmware](Firmware/Transmitter/Transmitter.ino)
+
+### Receiver
+
+The receiver sketch is designed to receive LoRa telemetry and display received data, RSSI, and SNR through the serial monitor.
+
+A separate compatible ESP32 and LoRa receiver assembly is required.
+
+[View Receiver Firmware](Firmware/Receiver/Receiver.ino)
 
 ## Firmware Compilation Verification
 
-Both ESP32 transmitter and receiver firmware sketches have been successfully compiled using Arduino IDE.
+Both transmitter and receiver sketches have been successfully compiled using Arduino IDE.
 
 ### Development Environment
 
-- Arduino IDE: 2.3.10
-- Board: ESP32 Dev Module
-- ESP32 Arduino Core: 3.2.0
-- LoRa Library: 0.8.0 by Sandeep Mistry
-- Programming Language: Embedded C/C++
+| Parameter | Configuration |
+|---|---|
+| Arduino IDE | 2.3.10 |
+| Board | ESP32 Dev Module |
+| ESP32 Arduino Core | 3.2.0 |
+| LoRa Library | Version 0.8.0 by Sandeep Mistry |
+| Programming Language | Embedded C/C++ |
 
 ### Compilation Results
 
@@ -148,4 +236,111 @@ Both ESP32 transmitter and receiver firmware sketches have been successfully com
 
 ![Receiver Compilation](Screenshots/10_Receiver_Compilation.png)
 
-**Validation Status:** Both programs are compilation-verified. RF is disabled by default. Physical hardware operation and wireless communication testing are pending.
+**Validation Status:** Both sketches are compilation-verified. Firmware execution, physical hardware operation, and wireless communication testing are pending.
+
+## Repository Structure
+
+```text
+LoRa-Smart-EPS/
+├── 06_LoRa_Smart_EPS.kicad_pro
+├── 06_LoRa_Smart_EPS.kicad_sch
+├── 06_LoRa_Smart_EPS.kicad_pcb
+├── SmartEPS.kicad_sym
+├── SmartEPS.pretty/
+├── sym-lib-table
+├── fp-lib-table
+├── Documentation/
+├── Fabrication/
+├── Firmware/
+│   ├── Transmitter/
+│   ├── Receiver/
+│   └── README.md
+├── Preview/
+├── Screenshots/
+├── .gitignore
+└── README.md
+```
+
+## How to Open the Project
+
+1. Download or clone the entire repository.
+2. Keep the KiCad project files and custom libraries together.
+3. Open `06_LoRa_Smart_EPS.kicad_pro` using KiCad 10.
+4. Open the schematic editor and run ERC.
+5. Open the PCB editor and press `B` to refill copper zones.
+6. Run DRC with schematic parity verification enabled.
+7. Press `Alt+3` to open the 3D Viewer.
+
+If standard KiCad 3D models are unavailable, the Preview folder provides a separate visualization PCB with simplified component models. Do not use this preview PCB for fabrication.
+
+## Development Screenshots
+
+The repository contains ten development and verification screenshots.
+
+[View All Screenshots](Screenshots/)
+
+[Read Screenshot Documentation](Screenshots/README.md)
+
+Some screenshots show earlier working revisions and do not necessarily represent the final editable PCB.
+
+## Applications
+
+Potential applications of a validated version include:
+
+- Embedded system power distribution
+- Remote DC power monitoring
+- Laboratory power monitoring
+- Industrial IoT research prototypes
+- Wireless electrical telemetry
+- Educational power electronics experiments
+
+## Future Improvements
+
+- Physical prototype fabrication and assembly
+- Voltage and current sensor calibration
+- LoRa communication and range testing
+- Python-based monitoring dashboard
+- OLED display integration
+- Improved firmware error handling
+- Telemetry data logging
+- Authenticated wireless telemetry
+- Thermal and load performance testing
+- Dedicated receiver PCB development
+
+## Revision and Hardware Limitations
+
+- Verification reports and fabrication outputs may refer to the archived Rev A design. Regenerate and verify them against the latest editable PCB before manufacturing.
+- Physical output ratings, thermal performance, RF impedance, and LoRa range have not been experimentally validated.
+- Transmitter and receiver firmware compilation has been verified, but hardware execution and wireless communication testing are pending.
+- RF transmission is disabled by default.
+- Remote output switching and authenticated communication are not currently implemented.
+- Use only an appropriate regulated and isolated low-voltage DC supply. Do not connect this PCB directly to AC mains or electrical distribution lines.
+- This project is an educational engineering prototype, not a certified or production-ready product.
+
+## Author
+
+**Vara Naga Raviteja**
+
+B.Tech — Electrical and Electronics Engineering
+
+Areas of interest:
+
+- Embedded Systems
+- PCB Design
+- Power Electronics
+- IoT and Wireless Communication
+- Electrical Power Monitoring
+
+GitHub: [RaviTeja3228](https://github.com/RaviTeja3228)
+
+## Additional Documentation
+
+- [Detailed Design Notes](Documentation/Design_Notes.md)
+- [Firmware Instructions](Firmware/README.md)
+- [Fabrication Files](Fabrication/)
+- [3D Preview Files](Preview/)
+- [Project Screenshots](Screenshots/)
+
+---
+
+**LoRa Smart EPS — An educational project integrating power electronics, embedded systems, PCB design, and wireless telemetry.**
